@@ -1,4 +1,5 @@
 # TunisNet-Opt
+<<<<<<< HEAD
 
 Aide à la décision pour planifier un réseau mobile 4G/5G sur le Grand Tunis : 7 modules d'optimisation Gurobi interconnectés par une base SQLite commune, et une IHM Streamlit.
 
@@ -105,3 +106,6 @@ class MXNom(OptimModule):
 - Avant une pull request : `git pull origin main`, puis `pytest -q`.
 - Chaque pull request est relue par un autre membre ; le Membre 4 fusionne.
 - Commits courts : `M3: ajoute la contrainte d'irréversibilité`.
+=======
+Nous construisons TunisNet-Opt, une suite d'aide à la décision qui planifie un réseau mobile 4G/5G sur le Grand Tunis, de l'implantation des antennes jusqu'au partage de la bande passante. Sept modules d'optimisation (un par membre) s'enchaînent : les résultats de chacun deviennent les paramètres du suivant, via une base de données commune.
+>>>>>>> e3a75b66cb89c284c6fc9fd05c031085002e7fa6
