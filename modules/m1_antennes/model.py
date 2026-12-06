@@ -134,6 +134,26 @@ class M1Antennes(OptimModule):
         ouverts = sites[sites.ouvert == 1]
         self.db.ecrire_sortie("demande", ouverts[["site_id", "demande_mbps"]].round(3), self.scenario_id)
 
+    def relaxation(self) -> dict:
+        """Relaxation continue (x, z, u dans [0, 1]) du modèle construit.
+
+        Sa valeur est une borne inférieure de l'objectif du PLNE ; la couverture qu'elle
+        donne est donc une borne supérieure de la couverture atteignable. L'écart
+        d'intégralité mesure ce que coûte l'obligation de décisions entières
+        (ouvrir un site entier, rattacher une zone entière à un seul site).
+        """
+        lp = self.model.relax()
+        lp.Params.OutputFlag = 0
+        lp.optimize()
+        if lp.Status != GRB.OPTIMAL:
+            return {}
+        total = sum(self.w.values())
+        non_servis = sum(self.w[j] * lp.getVarByName(self.u[j].VarName).X for j in self.J)
+        ecart = (self.model.ObjVal - lp.ObjVal) / abs(self.model.ObjVal) if self.model.ObjVal else 0.0
+        return {"objectif_pl": lp.ObjVal, "couverture_pl": 100 * (1 - non_servis / total),
+                "ecart_integralite": 100 * ecart,
+                "sites_fractionnaires": sum(0.01 < lp.getVarByName(self.x[i].VarName).X < 0.99 for i in self.I)}
+
     def kpis(self) -> list[dict]:
         sites, zones = self.sol_sites, self.sol_zones
         ouverts = sites[sites.ouvert == 1]
@@ -141,6 +161,7 @@ class M1Antennes(OptimModule):
         non_servis = zones.loc[zones.site_id.isna(), "abonnes"].sum()
         cout = float((self.sites.cout_install.reindex(ouverts.site_id)).sum())
         charge = ouverts.taux_charge * 100
+        pl = self.relaxation()
         return [
             {"nom": "Taux de couverture", "valeur": round(100 * (1 - non_servis / total), 1), "unite": "%"},
             {"nom": "Abonnés non servis", "valeur": int(non_servis), "unite": "abonnés"},
@@ -148,7 +169,10 @@ class M1Antennes(OptimModule):
             {"nom": "Sites ouverts", "valeur": int(len(ouverts)), "unite": f"/ {len(sites)}"},
             {"nom": "Charge moyenne", "valeur": round(float(charge.mean()), 1) if len(charge) else 0, "unite": "%"},
             {"nom": "Charge maximale", "valeur": round(float(charge.max()), 1) if len(charge) else 0, "unite": "%"},
-        ]
+        ] + ([
+            {"nom": "Couverture borne PL", "valeur": round(pl["couverture_pl"], 1), "unite": "%"},
+            {"nom": "Écart d'intégralité", "valeur": round(pl["ecart_integralite"], 1), "unite": "%"},
+        ] if pl else [])
 
     # ------------------------------------------------------------------ infaisabilité
     def expliquer_iis(self, contraintes: list[str]) -> str:
