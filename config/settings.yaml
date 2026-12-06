@@ -1,0 +1,40 @@
+# Paramètres globaux de TunisNet-Opt.
+# Les paramètres métier (budget, seuils, pénalités...) sont dans data/raw/parametres.xlsx.
+
+chemins:
+  data_raw: data/raw
+  db: data/tunisnet.db
+  fixtures: tests/fixtures
+
+generateur:
+  graine: 42
+  taille_defaut: normale     # mini | normale
+  tailles:
+    mini:
+      sites: 8
+      zones: 15
+      canaux: 4
+      noeuds_backbone: 4
+      creneaux: 6
+      sites_tournee: 5
+    normale:
+      sites: 25
+      zones: 50
+      canaux: 8
+      noeuds_backbone: 8
+      creneaux: 6
+      sites_tournee: 12
+
+solveur:
+  time_limit: 60       # secondes
+  mip_gap: 0.01
+  output_flag: 0       # 1 pour voir le log Gurobi
+
+scenario_reference: S0
+
+retroaction:
+  iterations_max: 2
+
+chaine:
+  principaux: [M1, M2, M3, M5]       # infaisable -> arrêt de la chaîne
+  complementaires: [M4, M6, M7]      # échec -> avertissement, la chaîne continue

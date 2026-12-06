@@ -1,0 +1,2 @@
+# Étape 2 · Graphes — M2 (graphe d'interférence) et M4 (chemins, ponts du réseau)
+networkx>=3.2

@@ -1,0 +1,4 @@
+# Étape 0-2 · Solveur — nécessaire pour TOUS les modules (M1 à M7)
+# La licence académique se configure à part (voir README, section Licence).
+# Plafonné à 13.x : une licence Gurobi 13 n'est pas garantie avec gurobipy 14.
+gurobipy>=13.0,<14

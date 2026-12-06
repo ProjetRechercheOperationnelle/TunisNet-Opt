@@ -1,0 +1,2 @@
+# Étapes 2 et 3 · Tests — pytest (tests/test_mX.py, test_pipeline.py)
+pytest>=8.0

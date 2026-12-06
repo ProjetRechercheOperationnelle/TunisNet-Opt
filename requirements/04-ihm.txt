@@ -1,0 +1,5 @@
+# Étapes 2 et 4 · IHM — Membre 7 (socle) + l'onglet de chaque module
+streamlit>=1.40
+streamlit-folium>=0.22
+folium>=0.17
+plotly>=5.22

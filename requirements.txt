@@ -1,0 +1,7 @@
+# Toutes les dépendances du projet TunisNet-Opt.
+# Pour n'installer qu'une partie, voir le tableau « Qui installe quoi » du README.
+-r requirements/01-solveur.txt
+-r requirements/02-donnees.txt
+-r requirements/03-graphes.txt
+-r requirements/04-ihm.txt
+-r requirements/05-tests.txt

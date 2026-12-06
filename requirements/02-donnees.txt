@@ -1,0 +1,5 @@
+# Étape 1 · Données — core/ (db, loader), générateur, et tous les modules
+pandas>=2.2
+numpy>=1.26
+openpyxl>=3.1      # lecture/écriture Excel (energie_sites.xlsx, parametres.xlsx, export)
+pyyaml>=6.0        # config/settings.yaml
