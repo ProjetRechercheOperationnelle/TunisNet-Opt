@@ -1,0 +1,14 @@
+[
+  {
+    "classe": "crit",
+    "part_trafic": 0.2,
+    "revenu_mbps": 0.9,
+    "latence_max_ms": 0.45
+  },
+  {
+    "classe": "be",
+    "part_trafic": 0.8,
+    "revenu_mbps": 0.3,
+    "latence_max_ms": null
+  }
+]

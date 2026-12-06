@@ -1,0 +1,5 @@
+node_id,type,lat,lon,capa_sortie_gbps
+C1,coeur,36.82,10.178,10.0
+A1,agregation,36.79774,10.15069,
+A2,agregation,36.76622,10.18616,
+A3,agregation,36.83518,10.1733,

@@ -1,0 +1,9 @@
+site_id,duree_intervention_h,priorite_base,en_alarme
+S01,1.5,3,0
+S02,1.5,5,1
+S03,1.0,3,0
+S04,2.0,2,0
+S05,1.0,1,0
+S06,2.0,2,0
+S07,1.0,5,0
+S08,1.5,1,0

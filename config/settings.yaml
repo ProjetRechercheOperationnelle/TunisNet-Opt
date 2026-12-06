@@ -13,7 +13,7 @@ generateur:
     mini:
       sites: 8
       zones: 15
-      canaux: 4
+      canaux: 8          # comme normale : les sites centraux sont proches, M2 doit rester réalisable
       noeuds_backbone: 4
       creneaux: 6
       sites_tournee: 5

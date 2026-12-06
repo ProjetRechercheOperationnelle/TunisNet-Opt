@@ -1,0 +1,34 @@
+[
+  {
+    "canal_id": 1,
+    "cout_activation": 48000.0
+  },
+  {
+    "canal_id": 2,
+    "cout_activation": 52000.0
+  },
+  {
+    "canal_id": 3,
+    "cout_activation": 63000.0
+  },
+  {
+    "canal_id": 4,
+    "cout_activation": 47000.0
+  },
+  {
+    "canal_id": 5,
+    "cout_activation": 74000.0
+  },
+  {
+    "canal_id": 6,
+    "cout_activation": 70000.0
+  },
+  {
+    "canal_id": 7,
+    "cout_activation": 69000.0
+  },
+  {
+    "canal_id": 8,
+    "cout_activation": 57000.0
+  }
+]
