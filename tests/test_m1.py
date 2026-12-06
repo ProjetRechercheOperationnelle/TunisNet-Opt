@@ -48,6 +48,16 @@ def test_m1_ecrit_la_demande_commune(db_mini):
     assert np.isclose(dem.demande_mbps.sum(), zones.demande_mbps[servie].sum(), rtol=1e-3)
 
 
+def test_m1_relaxation_borne_la_solution_entiere(db_mini):
+    module, r = _resoudre(db_mini)
+    assert r.ok, r.message
+    pl = module.relaxation()
+    assert pl["objectif_pl"] <= r.objectif + 1e-6
+    k = {x["nom"]: x["valeur"] for x in module.kpis()}
+    assert k["Couverture borne PL"] >= k["Taux de couverture"] - 0.1
+    assert k["Écart d'intégralité"] >= -1e-6
+
+
 def test_m1_budget_trop_faible_est_explique(db_mini):
     _, r = _resoudre(db_mini, budget_dt=1000)
     assert r.statut == "infaisable"

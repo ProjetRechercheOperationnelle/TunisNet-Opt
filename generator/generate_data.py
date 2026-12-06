@@ -10,16 +10,16 @@ Produit les 12 fichiers attendus par core/loader.py, avec la graine fixe de
 config/settings.yaml (même graine -> mêmes fichiers).
 
 Méthode (à reprendre dans le rapport) :
-1. Zones de demande : une par délégation du Grand Tunis (coordonnées réelles,
-   population INS 2014) ; les plus peuplées sont découpées en plusieurs zones.
+1. Zones de demande : une par délégation du Grand Tunis (coordonnées approchées,
+   population du recensement INS 2024) ; les plus peuplées sont découpées en plusieurs zones.
    Le jeu `mini` garde les délégations les plus proches du centre de Tunis.
 2. Abonnés = population x PART_ABONNES ; débit de pointe ~0,1 Mbps par abonné.
 3. Sites candidats : k-moyennes pondérées sur les zones (plus de sites là où la
    demande est forte), portée ajustée aux zones du groupe, double couverture
    garantie pour les zones sensibles.
 4. Capacité radio cohérente avec M2 : capa_mbps <= n_max x efficacité x largeur.
-   Deux sites à moins de d_h km sont des petites cellules (2 canaux), pour que
-   l'allocation de fréquences de M2 reste réalisable.
+   Un site qui a deg voisins à moins de d_h km reçoit au plus (n_total - deg) // (deg + 1)
+   canaux, pour que l'allocation de fréquences de M2 reste réalisable.
 5. Backbone : nœuds cœur fixes + nœuds d'agrégation (k-moyennes sur les sites),
    anneau d'agrégation + raccordement au cœur (chaque nœud a 2 à 3 liens), et
    2 liens d'accès candidats par site.

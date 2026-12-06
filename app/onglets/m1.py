@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from app.components.cartes import carte_tunis
+from app.components.cartes import cadrer, carte_tunis
 from app.components.export import vers_excel
 from app.components.graphiques import mise_en_forme
 from app.components.kpi import afficher_kpis
@@ -23,6 +23,22 @@ from core.db import Database
 from modules.m1_antennes.model import M1Antennes
 
 VERT, ORANGE, ROUGE, GRIS, BLEU, VIOLET = "#2E7D32", "#F9A825", "#C62828", "#9E9E9E", "#1565C0", "#6A1B9A"
+
+
+_N = st.column_config.NumberColumn
+COLONNES = {
+    "site_id": "Site", "zone_id": "Zone", "delegation": "Délégation",
+    "ouvert": st.column_config.CheckboxColumn("Ouvert"),
+    "existant": st.column_config.CheckboxColumn("Existant"),
+    "sensible": st.column_config.CheckboxColumn("Sensible"),
+    "abonnes": _N("Abonnés", format="localized"),
+    "capa_users": _N("Capacité (abonnés)", format="localized"),
+    "demande_mbps": _N("Demande (Mbps)", format="%.0f"),
+    "capa_mbps": _N("Capacité radio (Mbps)", format="%.0f"),
+    "taux_charge": _N("Charge", format="percent"),
+    "portee_km": _N("Portée (km)", format="%.1f"),
+    "cout_install": _N("Coût (DT)", format="localized"),
+}
 
 
 def couleur_charge(taux: float) -> str:
@@ -147,7 +163,7 @@ def _carte(sites: pd.DataFrame, zones: pd.DataFrame) -> folium.Map:
             folium.CircleMarker((s.lat, s.lon), radius=4, color=GRIS, fill=True, fill_opacity=0.8,
                                 tooltip=f"{sid} (non ouvert) · coût {s.cout_install:,.0f} DT".replace(",", " ")
                                 ).add_to(m)
-    return m
+    return cadrer(m, pd.concat([sites.lat, zones.lat]), pd.concat([sites.lon, zones.lon]))
 
 
 def _graphe_charge(ouverts: pd.DataFrame, rho: float) -> go.Figure:
@@ -169,7 +185,10 @@ def _resultats(db: Database, scenario: str) -> None:
 
     run = _dernier_run_ok(db, scenario)
     if run is not None:
-        afficher_kpis(json.loads(run.kpi_json), par_ligne=6)
+        afficher_kpis(json.loads(run.kpi_json), par_ligne=4)
+        st.caption("Couverture borne PL : couverture de la relaxation continue (sites et rattachements "
+                   "fractionnaires autorisés), borne supérieure de ce que peut atteindre le PLNE. "
+                   "Écart d'intégralité : écart relatif entre l'objectif du PLNE et celui de la relaxation.")
 
     rho = st.session_state.get("m1_params", {}).get(scenario, {}).get(
         "taux_charge_max", db.parametres()["taux_charge_max"])
@@ -185,14 +204,15 @@ def _resultats(db: Database, scenario: str) -> None:
         non_servies = zones[zones.site_id.isna()]
         if len(non_servies):
             st.markdown(f"**Zones non servies ({len(non_servies)})**")
-            st.dataframe(non_servies[["delegation", "abonnes", "demande_mbps"]], use_container_width=True)
+            st.dataframe(non_servies[["delegation", "abonnes", "demande_mbps"]], use_container_width=True,
+                         column_config=COLONNES)
 
     tab_sites = sites.reset_index()[["site_id", "ouvert", "existant", "abonnes", "capa_users", "demande_mbps",
                                     "capa_mbps", "taux_charge", "portee_km", "cout_install"]]
     tab_zones = zones.reset_index()[["zone_id", "delegation", "sensible", "abonnes", "demande_mbps", "site_id"]]
     with st.expander("Tables de résultats"):
-        st.dataframe(tab_sites, use_container_width=True, hide_index=True)
-        st.dataframe(tab_zones, use_container_width=True, hide_index=True)
+        st.dataframe(tab_sites, use_container_width=True, hide_index=True, column_config=COLONNES)
+        st.dataframe(tab_zones, use_container_width=True, hide_index=True, column_config=COLONNES)
     st.download_button("Exporter en Excel", key=f"m1_export_{scenario}",
                        data=vers_excel({"sites": tab_sites, "zones": tab_zones,
                                         "demande": db.lire("demande", scenario)}),

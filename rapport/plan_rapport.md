@@ -11,4 +11,4 @@
 9. Limites et perspectives
 10. Conclusion, annexes (exécution, structure du dépôt)
 
-Les figures vont dans `rapport/figures/`.
+Les figures vont dans `rapport/figures/`. Les chapitres rédigés vont dans `rapport/sections/`, un fichier par chapitre ou par module (ex. `04_donnees.md`, `05_1_m1_antennes.md`).
