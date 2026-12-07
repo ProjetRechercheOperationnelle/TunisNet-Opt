@@ -33,6 +33,7 @@ solveur:
 scenario_reference: S0
 
 retroaction:
+  jours_valorisation: 365   # horizon (jours) sur lequel on valorise un Gbps de fibre en plus (π de M5)
   iterations_max: 2
 
 chaine:
