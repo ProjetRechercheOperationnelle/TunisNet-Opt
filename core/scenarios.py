@@ -18,7 +18,7 @@ Format des modifs :
 - {"coupure_lien": "L12" | None}                                        D2 : fibre coupée (M5)
 - {"coupure_electrique": {"delegation": "...", "duree_h": 8}}           D3 : délestage (M6)
 None = choix automatique sur le scénario de référence : site qui sert le plus d'abonnés,
-lien de la dernière phase de M3 le plus chargé, délégation la plus peuplée.
+lien de la dernière phase de M3 le plus chargé, délégation de ce même site (D3).
 """
 from __future__ import annotations
 
@@ -113,8 +113,11 @@ def _defaut_lien(db: Database, base: str) -> str:
     return der.sort_values("flux_gbps").link_id.iloc[-1]
 
 
-def _defaut_delegation(db: Database) -> str:
-    return db.lire("zones_demande").groupby("delegation").nb_users.sum().idxmax()
+def _defaut_delegation(db: Database, base: str) -> str:
+    """Délégation du site qui sert le plus d'abonnés : la coupure touche au moins un site ouvert."""
+    from modules.m6_energie.model import delegation_des_sites
+    site = _defaut_site(db, base)[0]
+    return delegation_des_sites(db, base, [site])[site]
 
 
 def params_panne(db: Database, modifs: list[dict], base: str) -> tuple[dict[str, dict], list[dict]]:
@@ -135,7 +138,7 @@ def params_panne(db: Database, modifs: list[dict], base: str) -> tuple[dict[str,
             resolues.append({"coupure_lien": params["M5"]["liens_coupes"][0]})
         if "coupure_electrique" in mod:
             c = dict(mod["coupure_electrique"])
-            c["delegation"] = c.get("delegation") or _defaut_delegation(db)
+            c["delegation"] = c.get("delegation") or _defaut_delegation(db, base)
             params["M6"]["coupure_electrique"] = c
             resolues.append({"coupure_electrique": c})
     return params, resolues

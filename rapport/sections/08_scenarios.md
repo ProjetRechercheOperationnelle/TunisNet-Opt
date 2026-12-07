@@ -23,7 +23,7 @@ Une modification peut :
 Pour les pannes, le site ou le lien touché peut être choisi par l'utilisateur. Sinon, il est choisi automatiquement sur S0, comme le cas le plus défavorable :
 - **D1** : le site qui sert le plus d'abonnés ;
 - **D2** : le lien de M3 le plus chargé ;
-- **D3** : la délégation la plus peuplée.
+- **D3** : la délégation de ce même site, pour que la coupure touche au moins un site ouvert.
 
 Le choix effectif est enregistré avec le scénario.
 
