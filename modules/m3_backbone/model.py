@@ -33,6 +33,7 @@ liens_interdits (liste de link_id retirés des candidats) et cout_capa (dict lin
 pour la rétroaction M5 -> M3).
 """
 from __future__ import annotations
+from abc import abstractmethod
 
 import gurobipy as gp
 import pandas as pd
@@ -145,14 +146,16 @@ class M3Backbone(OptimModule):
     def relaxation(self) -> dict:
         """Relaxation continue (y, o dans [0, 1]) : borne inférieure du coût actualisé.
         En continu, on peut « ouvrir » une fraction de lien et ne payer qu'une fraction de F."""
-        lp = self.model.relax()
+        lp = self.model.relax() # type: ignore
         lp.Params.OutputFlag = 0
         lp.optimize()
         if lp.Status != GRB.OPTIMAL:
             return {}
+        assert self.model is not None
         ecart = (self.model.ObjVal - lp.ObjVal) / abs(self.model.ObjVal) if self.model.ObjVal else 0.0
         return {"objectif_pl": lp.ObjVal, "ecart_integralite": 100 * ecart}
 
+    @abstractmethod
     def kpis(self) -> list[dict]:
         s, tf = self.sol, self.T[-1]
         der = s[(s.t == tf) & (s.actif == 1)]
@@ -161,6 +164,7 @@ class M3Backbone(OptimModule):
         sortie = sum(self.g[n, tf].X for n in self.Nc) / max(sum(self.G.values()), 1e-9)
         agreg = sum(self.o[n, tf].X > 0.5 for n in self.Na)
         pl = self.relaxation()
+        assert self.model is not None
         k = [
             {"nom": "Coût actualisé total", "valeur": round(self.model.ObjVal), "unite": "DT"},
             {"nom": "dont coûts fixes des liens", "valeur": round(self.cout_fixe.getValue()), "unite": "DT"},
