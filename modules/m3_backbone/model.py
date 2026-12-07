@@ -33,7 +33,6 @@ liens_interdits (liste de link_id retirés des candidats) et cout_capa (dict lin
 pour la rétroaction M5 -> M3).
 """
 from __future__ import annotations
-from abc import abstractmethod
 
 import gurobipy as gp
 import pandas as pd
@@ -155,7 +154,6 @@ class M3Backbone(OptimModule):
         ecart = (self.model.ObjVal - lp.ObjVal) / abs(self.model.ObjVal) if self.model.ObjVal else 0.0
         return {"objectif_pl": lp.ObjVal, "ecart_integralite": 100 * ecart}
 
-    @abstractmethod
     def kpis(self) -> list[dict]:
         s, tf = self.sol, self.T[-1]
         der = s[(s.t == tf) & (s.actif == 1)]
