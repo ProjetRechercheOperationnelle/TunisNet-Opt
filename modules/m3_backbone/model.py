@@ -99,7 +99,7 @@ class M3Backbone(OptimModule):
         y = m.addVars(L, T, vtype=GRB.BINARY, name="y")
         o = m.addVars(Na, T, vtype=GRB.BINARY, name="o")
         x = m.addVars(L, T, lb=0.0, name="x")
-        f = m.addVars([(a, t) for a in arcs for t in T], lb=0.0, name="f") # type: ignore
+        f = m.addVars([(a, t) for a in arcs for t in T], lb=0.0, name="f")
         g = m.addVars(Nc, T, lb=0.0, name="g")
         self.y, self.o, self.x, self.f, self.g = y, o, x, f, g
 
@@ -145,12 +145,11 @@ class M3Backbone(OptimModule):
     def relaxation(self) -> dict:
         """Relaxation continue (y, o dans [0, 1]) : borne inférieure du coût actualisé.
         En continu, on peut « ouvrir » une fraction de lien et ne payer qu'une fraction de F."""
-        lp = self.model.relax() # type: ignore
+        lp = self.model.relax()
         lp.Params.OutputFlag = 0
         lp.optimize()
         if lp.Status != GRB.OPTIMAL:
             return {}
-        assert self.model is not None
         ecart = (self.model.ObjVal - lp.ObjVal) / abs(self.model.ObjVal) if self.model.ObjVal else 0.0
         return {"objectif_pl": lp.ObjVal, "ecart_integralite": 100 * ecart}
 
@@ -162,7 +161,6 @@ class M3Backbone(OptimModule):
         sortie = sum(self.g[n, tf].X for n in self.Nc) / max(sum(self.G.values()), 1e-9)
         agreg = sum(self.o[n, tf].X > 0.5 for n in self.Na)
         pl = self.relaxation()
-        assert self.model is not None
         k = [
             {"nom": "Coût actualisé total", "valeur": round(self.model.ObjVal), "unite": "DT"},
             {"nom": "dont coûts fixes des liens", "valeur": round(self.cout_fixe.getValue()), "unite": "DT"},
