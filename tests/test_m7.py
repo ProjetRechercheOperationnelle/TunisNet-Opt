@@ -87,6 +87,21 @@ def test_m7_site_en_panne_obligatoire(db_mini):
     assert panne in module.ordre
 
 
+def test_m7_panne_lit_m4_du_scenario_de_base(db_mini):
+    assert M1Antennes(db_mini, "S0").executer().ok
+    ref = db_mini.lire("out_m1", "S0")
+    ouverts = ref[(ref.type == "site") & (ref.ouvert == 1)].site_id
+    panne, vulnerable = ouverts.iloc[0], ouverts.iloc[1]
+    db_mini.ecrire_sortie("out_m4", pd.DataFrame([{"type": "coupure", "coupure_link_id": "L01",
+                                                   "site_id": vulnerable, "non_protege_mbps": 100.0}]), "S0")
+    assert M1Antennes(db_mini, "D1", {"mode": "exploitation", "base_scenario_id": "S0",
+                                      "sites_en_panne": [panne]}).executer().ok
+    module, r = _resoudre(db_mini, "D1", base_scenario_id="S0")
+    assert r.ok, r.message
+    assert module.source_m4  # M4 lu dans S0, le scénario D1 n'en a pas
+    assert module.detail.non_protegeable[vulnerable] == 1
+
+
 def test_m7_sans_m1_donne_une_erreur_claire(db_mini):
     r = M7Maintenance(db_mini, "inconnu").executer()
     assert r.statut == "erreur"

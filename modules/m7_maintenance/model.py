@@ -25,7 +25,8 @@ Si les sites obligatoires ne tiennent pas dans Tmax, l'obligation du moins prior
 levée (il est reporté au lendemain) et le modèle est relancé, jusqu'à obtenir une tournée :
 M7 ne bloque jamais la chaîne.
 
-Entrées : out_m1 (sites ouverts, abonnés), out_m4 (sites non protégeables, facultatif),
+Entrées : out_m1 (sites ouverts, abonnés), out_m4 (sites non protégeables, facultatif ; lu dans
+base_scenario_id si le scénario courant n'en a pas, cas des pannes D1-D3),
 out_m6 (stress batterie, facultatif), maintenance_sites, sites_candidats, energie_sites,
 parametres (dépôt, vitesse, facteur_detour, tmax_h, nb_sites_tournee, a1, a2, a3, lambda_trajet).
 Sortie : out_m7 (ordre de visite, site, heure d'arrivée, priorité, reporté).
@@ -83,6 +84,9 @@ class M7Maintenance(OptimModule):
 
         # sites non protégeables (M4) et stress batterie (M6) : facultatifs
         out4 = self.db.lire("out_m4", self.scenario_id)
+        if out4.empty and base and base != self.scenario_id:
+            # pannes D1-D3 : M4 ne tourne pas, le réseau gelé est celui du scénario de base
+            out4 = self.db.lire("out_m4", base)
         coupures = out4[(out4.type == "coupure") & (out4.non_protege_mbps.fillna(0) > 1e-6)]
         self.source_m4 = not out4.empty
         self.non_protegeables = set(coupures.site_id.dropna())

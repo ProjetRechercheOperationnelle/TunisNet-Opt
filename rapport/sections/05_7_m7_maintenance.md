@@ -42,7 +42,7 @@ $$
 - $a_2 = 3$ : le caractère non protégeable vient de M4 ;
 - $a_3 = 2$ : le dernier terme est le stress de la batterie, mesuré avec M6 en **batteries équivalentes** (nombre de cycles plus énergie manquante).
 
-Si M4 ou M6 n'a pas encore tourné, son terme vaut 0 et un KPI le signale.
+Si M4 ou M6 n'a pas encore tourné, son terme vaut 0 et un KPI le signale. Dans les scénarios de panne D1 à D3, M4 ne tourne pas : M7 reprend alors le résultat de M4 du scénario de base, puisque le réseau y est gelé.
 
 **Variables**
 - $x_{ij} \in \{0,1\}$ : le technicien va de $i$ à $j$ ;
