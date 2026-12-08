@@ -1,33 +1,40 @@
-"""Page 1 · Accueil et données (socle : Membre 7).
+"""Point d'entrée de l'application (socle : Membre 7) : navigation entre les pages.
 
 Lancement :  python -m streamlit run app/Accueil.py
+
+Les pages vivent dans app/vues/ : surtout pas app/pages/, car Streamlit passerait alors dans son
+ancien mode multipage et ignorerait st.navigation. Ce fichier ne fait que les déclarer, avec leur titre, leur
+icône et leur section dans la barre latérale.
 """
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+ICI = Path(__file__).resolve().parent
+sys.path.insert(0, str(ICI.parent))
 
 import streamlit as st  # noqa: E402
 
-from core.db import TABLES_ENTREE, init_db  # noqa: E402
+from app.components.ui import marque_sidebar  # noqa: E402
 
-st.set_page_config(page_title="TunisNet-Opt", page_icon="📡", layout="wide")
+st.set_page_config(page_title="TunisNet-Opt", page_icon=":material/cell_tower:", layout="wide")
 
-st.title("TunisNet-Opt")
-st.caption("Optimisation d'un réseau mobile 4G/5G sur le Grand Tunis : 7 modules Gurobi interconnectés")
 
-db = init_db()
+def _page(fichier: str, titre: str, icone: str, defaut: bool = False) -> st.Page:
+    return st.Page(str(ICI / "vues" / fichier), title=titre, icon=icone, default=defaut)
 
-st.subheader("Chaîne des modules")
-st.markdown(
-    "**M1** Antennes (PLNE) → **M2** Fréquences (PLM) · **M3** Backbone (PLM) → "
-    "**M4** Sécurisation (PLM) → **M5** Routage (PL) → **M6** Énergie (PL) → **M7** Maintenance (PLNE)"
-)
-# TODO Membre 7 : schéma d'interconnexion (image dans rapport/figures)
 
-st.subheader("Données chargées")
-# TODO Membre 7 : import glisser-déposer (st.file_uploader) -> core.loader.charger(fichiers=...)
-cols = st.columns(4)
-for k, table in enumerate(TABLES_ENTREE):
-    n = len(db.lire(table))
-    cols[k % 4].metric(table, f"{n} lignes")
+navigation = st.navigation({
+    "Vue d'ensemble": [
+        _page("1_Accueil.py", "Tableau de bord", ":material/dashboard:", defaut=True),
+        _page("2_Chaine.py", "Chaîne complète", ":material/account_tree:"),
+    ],
+    "Optimisation": [
+        _page("3_Modules.py", "Modules", ":material/tune:"),
+        _page("4_Scenarios.py", "Scénarios", ":material/compare_arrows:"),
+    ],
+    "Analyse": [
+        _page("5_Duales.py", "Valeurs duales", ":material/insights:"),
+    ],
+})
+marque_sidebar()
+navigation.run()

@@ -8,14 +8,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
+from app.components import ui  # noqa: E402
 from app.components.export import vers_excel  # noqa: E402
+from app.components.kpi import formater  # noqa: E402
 from core.base_module import STATUTS_OK  # noqa: E402
 from core.config import settings  # noqa: E402
 from core.db import init_db  # noqa: E402
 from core.scenarios import SCENARIOS_PREDEFINIS, definition, enregistrer, lancer_scenario  # noqa: E402
 
-st.set_page_config(page_title="Scénarios", layout="wide")
-st.title("Scénarios")
+ui.configurer_page("Scénarios", ":material/compare_arrows:")
+ui.entete("Scénarios", "Lancer les scénarios de planification (P1 à P3) et de panne (D1 à D3), en créer de "
+          "nouveaux, puis comparer jusqu'à trois scénarios côte à côte.", surtitre="Optimisation")
 db = init_db()
 REFERENCE = settings()["scenario_reference"]
 
@@ -134,10 +137,15 @@ kpi = pd.DataFrame(lignes).pivot_table(index=["Module", "Indicateur", "Unité"],
 ref = compares[0]
 if len(compares) > 1:
     for s in compares[1:]:
-        kpi[f"{s} vs {ref} (%)"] = ((kpi[s] - kpi[ref]) / kpi[ref].abs() * 100).where(kpi[ref] != 0).round(1)
+        # certains KPI sont du texte (ex. M7 « Retour au dépôt : 15h56 ») : pas d'écart en % pour eux
+        a, b = pd.to_numeric(kpi[s], errors="coerce"), pd.to_numeric(kpi[ref], errors="coerce")
+        kpi[f"{s} vs {ref} (%)"] = ((a - b) / b.abs() * 100).where(b != 0).round(1)
 st.markdown(f"**Indicateurs** (écarts relatifs par rapport à {ref})")
-st.dataframe(kpi.reset_index(), hide_index=True, use_container_width=True,
-             column_config={s: st.column_config.NumberColumn(s, format="localized") for s in compares})
+# affichage : colonnes de valeurs en texte (elles mélangent nombres et texte, ex. « 15h56 »)
+affiche = kpi.copy()
+for s in compares:
+    affiche[s] = affiche[s].map(lambda v: "—" if v is None or (isinstance(v, float) and pd.isna(v)) else formater(v))
+st.dataframe(affiche.reset_index(), hide_index=True, use_container_width=True)
 st.download_button("Exporter la comparaison en Excel", key="sc_export",
                    data=vers_excel({"statuts": statuts.reset_index(), "kpi": kpi.reset_index()}),
                    file_name=f"comparaison_{'_'.join(compares)}.xlsx",
