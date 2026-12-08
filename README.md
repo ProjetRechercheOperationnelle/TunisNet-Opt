@@ -82,7 +82,6 @@ core/                     db (schéma SQLite), loader, base_module (contrat), du
 modules/mX_*/model.py     un module = une classe qui hérite de OptimModule
 app/                      Accueil.py + vues/ (Chaîne, Modules, Scénarios, Duales) + components/
 tests/                    test_structure, test_m1..m7, test_pipeline, fixtures/
-rapport/                  plan et figures
 ```
 
 ### Contrat d'un module
