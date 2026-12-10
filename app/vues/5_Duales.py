@@ -19,6 +19,7 @@ import plotly.graph_objects as go  # noqa: E402
 import streamlit as st  # noqa: E402
 from streamlit_folium import st_folium  # noqa: E402
 
+from app.components import ui  # noqa: E402
 from app.components.cartes import cadrer, carte_tunis  # noqa: E402
 from app.components.export import vers_excel  # noqa: E402
 from app.components.graphiques import mise_en_forme  # noqa: E402
@@ -27,11 +28,10 @@ from core.db import init_db  # noqa: E402
 from core.duales import duales_utiles  # noqa: E402
 from core.pipeline import retroaction_m5_m3  # noqa: E402
 
-st.set_page_config(page_title="Duales", layout="wide")
-st.title("Valeurs duales")
-st.caption("Une valeur duale est le gain de l'objectif pour une unité de ressource en plus. Elle dit quelle "
-           "ressource limite vraiment le réseau, et combien vaudrait de la renforcer. Elle n'existe que pour "
-           "les PL : M5 (routage) et M6 (énergie).")
+ui.configurer_page("Valeurs duales", ":material/insights:")
+ui.entete("Valeurs duales", "Le gain de l'objectif pour une unité de ressource en plus : quelle ressource "
+          "limite vraiment le réseau, et combien vaudrait de la renforcer. Disponible pour les PL : M5 "
+          "(routage) et M6 (énergie).", surtitre="Analyse")
 db = init_db()
 
 ROUGE, BLEU, VERT, GRIS, ORANGE, VIOLET = "#C62828", "#1565C0", "#2E7D32", "#9E9E9E", "#EF6C00", "#6A1B9A"

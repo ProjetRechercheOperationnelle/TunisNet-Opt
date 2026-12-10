@@ -25,3 +25,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 ~$*
+# rapport : tenu hors du dépôt, dans ProjetRO-livraisons/rapport
+rapport/

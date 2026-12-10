@@ -80,9 +80,8 @@ data/raw/                 fichiers d'entrée générés (CSV, JSON, XLSX)
 generator/                générateur synthétique (Membre 1)
 core/                     db (schéma SQLite), loader, base_module (contrat), duales, pipeline, scenarios
 modules/mX_*/model.py     un module = une classe qui hérite de OptimModule
-app/                      Accueil.py + pages/ (Chaîne, Modules, Scénarios, Duales) + components/
+app/                      Accueil.py + vues/ (Chaîne, Modules, Scénarios, Duales) + components/
 tests/                    test_structure, test_m1..m7, test_pipeline, fixtures/
-rapport/                  plan et figures
 ```
 
 ### Contrat d'un module
